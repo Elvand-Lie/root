@@ -188,7 +188,7 @@ public:
    Point ProjectOntoPlane(const Point &p) const
    {
       const Scalar d = Distance(p);
-      return XYZPoint(p.X() - fA * d, p.Y() - fB * d, p.Z() - fC * d);
+      return Point(p.X() - fA * d, p.Y() - fB * d, p.Z() - fC * d);
    }
 
    /**
@@ -199,7 +199,7 @@ public:
    PositionVector3D<T1, U> ProjectOntoPlane(const PositionVector3D<T1, U> &p) const
    {
       const Point pxyz = ProjectOntoPlane(Point(p.X(), p.Y(), p.Z()));
-      return PositionVector3D<T, U>(pxyz.X(), pxyz.Y(), pxyz.Z());
+      return Impl::MakeFromXYZ<PositionVector3D<T1, U>>(pxyz.X(), pxyz.Y(), pxyz.Z());
    }
 
    // ------------------- Equality -----------------

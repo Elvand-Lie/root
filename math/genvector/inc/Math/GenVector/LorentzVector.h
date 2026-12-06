@@ -920,6 +920,8 @@ Pt (or rho) refers to transverse momentum, whereas eta refers to pseudorapidity.
     struct FromXYZT<PtEtaPhiE4D<T>> : CoordinatesFromXYZT<PtEtaPhiE4D<T>> {};
     template <class T>
     struct FromXYZT<PtEtaPhiM4D<T>> : CoordinatesFromXYZT<PtEtaPhiM4D<T>> {};
+    template <class CoordSystem>
+    struct FromXYZT<LorentzVector<CoordSystem>> : CoordinatesFromXYZT<LorentzVector<CoordSystem>> {};
 
     template <class V, class Scalar>
     V MakeFromXYZT(Scalar x, Scalar y, Scalar z, Scalar t)

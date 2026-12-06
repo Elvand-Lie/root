@@ -159,7 +159,8 @@ public:
    */
    template<class CoordSystem, class Tag >
    PositionVector3D<CoordSystem,Tag> operator() (const PositionVector3D <CoordSystem,Tag> & p) const {
-      return PositionVector3D<CoordSystem, Tag>(p.X() + fVect.X(), p.Y() + fVect.Y(), p.Z() + fVect.Z());
+      return Impl::MakeFromXYZ<PositionVector3D<CoordSystem, Tag>>(p.X() + fVect.X(), p.Y() + fVect.Y(),
+                                                                   p.Z() + fVect.Z());
    }
    /**
      Transformation operation

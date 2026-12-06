@@ -21,6 +21,7 @@
 #include "Math/LorentzRotation.h"
 #include "Math/PtEtaPhiM4D.h"
 #include "Math/LorentzVector.h"
+#include "Math/Vector4D.h"
 
 #include "Math/VectorUtil.h"
 #ifndef NO_SMATRIX
@@ -452,6 +453,18 @@ int testRotations3D() {
   for (int i = 0; i < 9; ++i) {
      iret |= compare(r1[i],r2[i],"Get/SetComponents");
   }
+  // GetComponents into vectors in another coordinate system
+  Polar3DVector pv1, pv2, pv3;
+  rot.GetComponents(pv1, pv2, pv3);
+  iret |= compare(pv1.X(), v1.X(), "GetComponents polar", 10);
+  iret |= compare(pv1.Y(), v1.Y(), "GetComponents polar", 10);
+  iret |= compare(pv1.Z(), v1.Z(), "GetComponents polar", 10);
+  iret |= compare(pv2.X(), v2.X(), "GetComponents polar", 10);
+  iret |= compare(pv2.Y(), v2.Y(), "GetComponents polar", 10);
+  iret |= compare(pv2.Z(), v2.Z(), "GetComponents polar", 10);
+  iret |= compare(pv3.X(), v3.X(), "GetComponents polar", 10);
+  iret |= compare(pv3.Y(), v3.Y(), "GetComponents polar", 10);
+  iret |= compare(pv3.Z(), v3.Z(), "GetComponents polar", 10);
   // operator == fails for numerical precision
   //iret |= compare( (rot2==rot),true,"Get/SetComponens");
 
@@ -651,6 +664,38 @@ int testTransform3D() {
   iret |= compare(p3.X(), p2.X(),"x diff",10 );
   iret |= compare(p3.Y(), p2.Y(),"y diff",10 );
   iret |= compare(p3.Z(), p2.Z(),"z diff",10 );
+
+  // translations and plane projections of points, and transformations of Lorentz vectors, in other coordinate
+  // systems
+  XYZPoint pt = Translation3D(v)(p1);
+  Polar3DPoint ppt = Translation3D(v)(Polar3DPoint(p1));
+  iret |= compare(ppt.X(), pt.X(), "translation x", 10);
+  iret |= compare(ppt.Y(), pt.Y(), "translation y", 10);
+  iret |= compare(ppt.Z(), pt.Z(), "translation z", 10);
+  Plane3D plane(XYZVector(1., -2., 2.), XYZPoint(0.5, 1., -1.));
+  XYZPoint pj = plane.ProjectOntoPlane(p1);
+  Polar3DPoint ppj = plane.ProjectOntoPlane(Polar3DPoint(p1));
+  iret |= compare(ppj.X(), pj.X(), "projection x", 10);
+  iret |= compare(ppj.Y(), pj.Y(), "projection y", 10);
+  iret |= compare(ppj.Z(), pj.Z(), "projection z", 10);
+  XYZTVector q(0.3, -0.2, 0.5, 2.);
+  XYZTVector tq = t2(q);
+  PtEtaPhiEVector tqe = t2(PtEtaPhiEVector(q));
+  iret |= compare(tqe.Px(), tq.Px(), "lorentz px", 10);
+  iret |= compare(tqe.Py(), tq.Py(), "lorentz py", 10);
+  iret |= compare(tqe.Pz(), tq.Pz(), "lorentz pz", 10);
+  iret |= compare(tqe.E(), tq.E(), "lorentz e", 10);
+  PxPyPzMVector tqm = t2(PxPyPzMVector(q));
+  iret |= compare(tqm.Px(), tq.Px(), "lorentz px", 10);
+  iret |= compare(tqm.E(), tq.E(), "lorentz e", 10);
+  XYZTVectorF tqf = t2(XYZTVectorF(q));
+  iret |= compare(tqf.Px(), tq.Px(), "lorentz px float", 1.E10);
+  iret |= compare(tqf.E(), tq.E(), "lorentz e float", 1.E10);
+  Plane3DF planef(XYZVectorF(1., -2., 2.), XYZPointF(0.5, 1., -1.));
+  XYZPointF pjf = planef.ProjectOntoPlane(XYZPointF(p1));
+  iret |= compare(pjf.X(), pj.X(), "projection x float", 1.E10);
+  iret |= compare(pjf.Y(), pj.Y(), "projection y float", 1.E10);
+  iret |= compare(pjf.Z(), pj.Z(), "projection z float", 1.E10);
 
   GlobalXYZVector v1(1.,2.,3.);
   LocalXYZVector v2;  t2.Transform (v1, v2);
@@ -872,6 +917,27 @@ int testLorentzVector()
    iret |= (y != v1.Y());
    iret |= (z != v1.Z());
    iret |= (E != v1.E());
+
+   // GetComponents and boosts with an explicit template argument, in another coordinate system
+   LorentzRotation lr(Boost(0.2, -0.3, 0.5));
+   XYZTVector c1, c2, c3, c4;
+   lr.GetComponents(c1, c2, c3, c4);
+   PtEtaPhiEVector e1, e2, e3, e4;
+   lr.GetComponents(e1, e2, e3, e4);
+   iret |= compare(e1.Px(), c1.Px(), "GetComponents px", 10);
+   iret |= compare(e1.E(), c1.E(), "GetComponents e", 10);
+   iret |= compare(e4.Px(), c4.Px(), "GetComponents px", 10);
+   iret |= compare(e4.Py(), c4.Py(), "GetComponents py", 10);
+   iret |= compare(e4.Pz(), c4.Pz(), "GetComponents pz", 10);
+   iret |= compare(e4.E(), c4.E(), "GetComponents e", 10);
+   BoostX bx(0.6);
+   PtEtaPhiEVector pe(XYZTVector(0.3, -0.2, 0.5, 2.));
+   PtEtaPhiEVector be = bx.operator()<PtEtaPhiEVector>(pe);
+   PtEtaPhiEVector bn = bx(pe);
+   iret |= compare(be.Px(), bn.Px(), "boost px", 10);
+   iret |= compare(be.Py(), bn.Py(), "boost py", 10);
+   iret |= compare(be.Pz(), bn.Pz(), "boost pz", 10);
+   iret |= compare(be.E(), bn.E(), "boost e", 10);
 
    if (iret == 0)
       std::cout << "\t\t\tOK\n";

@@ -245,16 +245,17 @@ public:
    /**
       Get components into three vectors which will be the (orthonormal)
       columns of the rotation matrix.  (The vector class must have a
-      constructor from 3 Scalars.)
+      constructor from 3 Scalars. GenVector coordinate systems whose
+      constructors take other coordinates use SetXYZ() instead.)
    */
    template<class ForeignVector>
    void
    GetComponents ( ForeignVector& v1,
                    ForeignVector& v2,
                    ForeignVector& v3 ) const {
-      v1 = ForeignVector ( fM[kXX], fM[kYX], fM[kZX] );
-      v2 = ForeignVector ( fM[kXY], fM[kYY], fM[kZY] );
-      v3 = ForeignVector ( fM[kXZ], fM[kYZ], fM[kZZ] );
+      v1 = Impl::MakeFromXYZ<ForeignVector>(fM[kXX], fM[kYX], fM[kZX]);
+      v2 = Impl::MakeFromXYZ<ForeignVector>(fM[kXY], fM[kYY], fM[kZY]);
+      v3 = Impl::MakeFromXYZ<ForeignVector>(fM[kXZ], fM[kYZ], fM[kZZ]);
    }
 
    /**

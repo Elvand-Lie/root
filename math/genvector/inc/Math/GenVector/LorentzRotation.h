@@ -236,7 +236,8 @@ public:
   /**
      Get components into four 4-vectors which will be the (orthosymplectic)
      columns of the rotation matrix.  (The 4-vector class must have a
-     constructor from 4 Scalars used as x, y, z, t)
+     constructor from 4 Scalars used as x, y, z, t. GenVector coordinate
+     systems whose constructors take other coordinates use SetPxPyPzE() instead.)
   */
   template<class Foreign4Vector>
   void
@@ -244,10 +245,10 @@ public:
                   Foreign4Vector& v2,
                   Foreign4Vector& v3,
                   Foreign4Vector& v4 ) const {
-    v1 = Foreign4Vector ( fM[kXX], fM[kYX], fM[kZX], fM[kTX] );
-    v2 = Foreign4Vector ( fM[kXY], fM[kYY], fM[kZY], fM[kTY] );
-    v3 = Foreign4Vector ( fM[kXZ], fM[kYZ], fM[kZZ], fM[kTZ] );
-    v4 = Foreign4Vector ( fM[kXT], fM[kYT], fM[kZT], fM[kTT] );
+     v1 = Impl::MakeFromXYZT<Foreign4Vector>(fM[kXX], fM[kYX], fM[kZX], fM[kTX]);
+     v2 = Impl::MakeFromXYZT<Foreign4Vector>(fM[kXY], fM[kYY], fM[kZY], fM[kTY]);
+     v3 = Impl::MakeFromXYZT<Foreign4Vector>(fM[kXZ], fM[kYZ], fM[kZZ], fM[kTZ]);
+     v4 = Impl::MakeFromXYZT<Foreign4Vector>(fM[kXT], fM[kYT], fM[kZT], fM[kTT]);
   }
 
   /**

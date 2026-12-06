@@ -739,7 +739,9 @@ public:
    template <class CoordSystem >
    LorentzVector<CoordSystem> operator() (const LorentzVector<CoordSystem> & q) const {
       const Vector xyzNew = operator()(Vector(q.Vect()));
-      return LorentzVector<CoordSystem>(xyzNew.X(), xyzNew.Y(), xyzNew.Z(), q.E());
+      LorentzVector<CoordSystem> result;
+      result.SetPxPyPzE(xyzNew.X(), xyzNew.Y(), xyzNew.Z(), q.E());
+      return result;
    }
    /**
       Transformation operation for a Lorentz Vector in any  coordinate system
